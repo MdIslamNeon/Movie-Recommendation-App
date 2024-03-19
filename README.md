@@ -17,11 +17,21 @@ Features: (Not Implemented)
 
 Menu top bar (on every page) 
 
-Databases MySQL:
-  - IMDb API
-  - MySQL  
-  - Private:  username, email password, security questions
-  - Public: watchlist, wishlist, preferred genre + actors/actress, Reviews from users
-  - Intermediate script- Python
-  - Calls IMDb API for all movie related information
+TO-DO:
+
+  - MySQL -> (Michael & Shambhavi)
+  - Store:
+    - Private:  username, email password, security questions
+    - Public: watchlist, wishlist, preferred genre + actors/actress, Reviews from users
+
+  - IMDb API (API that calls to a database) -> (Md & Alec)
+  - Intermediate script (Python)
+    - Calls IMDb API for all movie-related information
+    - Flask?
+   
+  - Quizzes -> (Llorenzo & Kevin & ~Shambhavi~)
+    
+  - Front-end -> (Arman & Ismael)
+    - HTML, CSS, JavaScript?
+    - Bootstrap? (Extension of CSS)
 
