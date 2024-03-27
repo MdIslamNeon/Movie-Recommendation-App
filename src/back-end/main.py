@@ -1,5 +1,16 @@
 from flask import Flask, render_template, request, redirect, url_for, session, Blueprint
 from imdb import IMDb
+import bcrypt
+import pymysql
+
+conn = pymysql.connect(
+    host='localhost',
+    user='root',
+    password='password',
+    db='sensitive_db',
+    charset='utf8mb4',
+    cursorclass=pymysql.cursors.DictCursor
+)
 
 # main variable was undefined, so I defined it with a blueprint
 main = Blueprint('main', __name__)
@@ -13,8 +24,20 @@ def signup():
     if request.method == 'POST':
         username = request.form['username']
         password = request.form['password']
+        salt = bcrypt.gensalt()
+        hashed = bcrypt.hashpw(password, salt)
+        email_address = request.form['email_address']
+
+        try:
+            with conn.cursor() as cursor:
+                sql = "INSERT INTO users (username, password, email) VALUES (%s, %s, %s)"
+                cursor.execute(sql, (username, hashed, email_address))
+
+                conn.commit()
+                print("Record inserted successfully")
+        finally:
+            conn.close()
         return redirect(url_for('login')) 
-    
     return render_template('signup.html')
 
 @main.route('/signin')
