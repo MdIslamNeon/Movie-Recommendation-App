@@ -14,6 +14,7 @@ def signup():
         username = request.form['username']
         password = request.form['password']
         return redirect(url_for('login')) 
+    
     return render_template('signup.html')
 
 @main.route('/signin')
