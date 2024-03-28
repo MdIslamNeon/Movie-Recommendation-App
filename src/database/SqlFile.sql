@@ -4,7 +4,7 @@ CREATE TABLE users (
     private_key INT AUTO_INCREMENT PRIMARY KEY,
     identifier INT, -- Foreign key pointing to other tables
     username VARCHAR(255),
-    password VARCHAR(255), -- Hashed password
+    hashed VARCHAR(255), -- Hashed password
     email VARCHAR(255)
 );
 
