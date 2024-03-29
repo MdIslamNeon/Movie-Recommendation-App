@@ -30,14 +30,14 @@ CREATE TABLE friends (
 
 CREATE TABLE watched_movies (
     user_id INT,
-    movie_id VARCHAR(255), -- Assuming movie IDs are strings
+    movie_id INT, -- Assuming movie IDs are strings
     timestamp TIMESTAMP,
     PRIMARY KEY (user_id, movie_id)
 );
 
 CREATE TABLE reviews (
     user_id INT,
-    movie_id VARCHAR(255),
+    movie_id INT,
     timestamp TIMESTAMP,
     review_text TEXT,
     PRIMARY KEY (user_id, movie_id)
