@@ -123,6 +123,6 @@ def change_password():
             current_user.password = hashed_password
             db.session.commit()
             flash('Password changed successfully!', category='success')
-            return redirect(url_for('auth.change_password'))
+            return redirect(url_for('views.quiz'))  # Changed here
             
     return render_template("change_password.html")

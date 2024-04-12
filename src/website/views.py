@@ -13,9 +13,17 @@ views = Blueprint('views', __name__)
 @views.route('/')
 @views.route('/home')
 @login_required
+#Changed this ****
 def home():
     user_id = current_user.id
-    return render_template("home.html", user=current_user)
+    # Query for distinct movie_ids to avoid duplicates and limit the number of recommendations to 10
+    recommendations = (Recommendation.query
+                       .filter_by(user_id=user_id)
+                       .distinct(Recommendation.movie_id)
+                       .limit(10)
+                       .all())
+    
+    return render_template("home.html", user=current_user, recommendations=recommendations)
 
 @views.route('/profile', methods=['GET', 'POST'])
 @login_required	
@@ -39,8 +47,8 @@ def profile():
 
         db.session.commit()
         
-    
-    return render_template('profile.html')
+    #Changed***
+    return render_template('profile.html',recommendations=recommendations, watched_movies=watched_movies )
 	
 	
 @views.route('/quiz', methods=['GET', 'POST'])
@@ -57,7 +65,7 @@ def quiz():
 @login_required
 def quiz_similar():
     user_id = current_user.id
-    #recommendations = Recommendation.query.filter_by(user_id=user_id).all()
+    recommendations = Recommendation.query.filter_by(user_id=user_id).all()
     # Get the movie_id for recommendations and watched movies
     movie_ids = WatchedMovie.query.filter_by(user_id=user_id).with_entities(WatchedMovie.movie_id).all()
     movie_ids_list = [movie_id[0] for movie_id in movie_ids]
