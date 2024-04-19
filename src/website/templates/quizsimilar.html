@@ -2,7 +2,6 @@
 {% block title %} Similar Quiz {% endblock %}
 {% block content %}
 
-
 <form method="POST">
     <h3 align="center" id="sign-up">Current Recommendations</h3>
     {% for key in displayed.keys() %}
@@ -18,9 +17,6 @@
     </div>
     {% endfor %}
     <button type="submit" class="btn btn-primary">Submit</button>
-
 </form>
-
-
 
 {% endblock %}
