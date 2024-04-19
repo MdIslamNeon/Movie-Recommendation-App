@@ -3,9 +3,9 @@
 {% block content %}
 
 <form method="POST">
-    <h3 align="center" id="sign-up">Current Recommendations</h3>
+    <h3 align="center" id="sign-up" style="color: white;">Current Recommendations</h3>
     {% for key in displayed.keys() %}
-    <div class="form-group">
+    <div class="form-group" style="color: white;">
         <p>Title: {{ displayed[key]['title'] }}</p>
         <p>URL: {{ displayed[key]['url'] }}</p>
         <p>Year: {{ displayed[key]['year'] }}</p>
