@@ -1,10 +1,10 @@
 # store the standard routes for the website 
-from flask import Blueprint, render_template, request
+from flask import Blueprint, render_template, request, session, redirect, url_for
 from . import db
 # Blueprint is a way to seperate the app out for all of the views into different files
 from flask_login import login_required, current_user
 from .models import Recommendation, WatchedMovie
-from .functions import QuizFunctions, MovieCards
+from .functions import QuizFunctions, MovieCards, DBAdditions
 
 #set up a blueprint for the flask application
 views = Blueprint('views', __name__) 
@@ -16,14 +16,7 @@ views = Blueprint('views', __name__)
 #Changed this ****
 def home():
     user_id = current_user.id
-    # Query for distinct movie_ids to avoid duplicates and limit the number of recommendations to 10
-    recommendations = (Recommendation.query
-                       .filter_by(user_id=user_id)
-                       .distinct(Recommendation.movie_id)
-                       .limit(10)
-                       .all())
-    
-    return render_template("home.html", user=current_user, recommendations=recommendations)
+    return render_template("home.html", user=current_user)
 
 @views.route('/profile', methods=['GET', 'POST'])
 @login_required	
@@ -54,27 +47,62 @@ def profile():
 @views.route('/quiz', methods=['GET', 'POST'])
 @login_required
 def quiz():
-    user_id = current_user.id
-    # this exists so that we can explain the difference between the types of quizzes
-    if request.method == 'POST':
-         pass
-    
     return render_template('quiz.html', user=current_user)
 
 @views.route('/quizsimilar', methods=['GET', 'POST'])
 @login_required
 def quiz_similar():
-    user_id = current_user.id
-    recommendations = Recommendation.query.filter_by(user_id=user_id).all()
-    # Get the movie_id for recommendations and watched movies
-    movie_ids = WatchedMovie.query.filter_by(user_id=user_id).with_entities(WatchedMovie.movie_id).all()
-    movie_ids_list = [movie_id[0] for movie_id in movie_ids]
-    QuizFunctions.generate_similar_quiz_results(movie_ids_list) 
+    #function needs alot of cleaning along with the attached methods
+    user_id = current_user.id 
+    if 'thirty_recommendations' not in session:
+        session['thirty_recommendations'] = []
+    if 'tempr' not in session:
+        session['tempr'] = []
+   
+    thirty_recommendations = session['thirty_recommendations']
+    tempr = session['tempr']
+    if thirty_recommendations == 0 or len(tempr) < 10:
+        thirty_recommendations = QuizFunctions.generate_similar_quiz_results(user_id)
+        tempr = thirty_recommendations[:10]
 
     if request.method == 'POST':
-         pass
-    
-    return render_template('quizsimilar.html', user=current_user)
+        watched_items = []
+        not_interested_items = []
+        for key in request.form.keys():
+            if key.startswith('w'):
+                watched_items.append(int(request.form[key]))
+            elif key.startswith('ni'):
+                not_interested_items.append(int(request.form[key]))
+        print("Tmpr:", tempr)
+        print("thrity:", thirty_recommendations)
+        print("Watched Items:", watched_items)
+        print("Not Interested Items:", not_interested_items)
+        for movie_id in watched_items:
+            if watched_items is not None:
+                DBAdditions.add_watched(user_id, movie_id)
+                tempr.remove(movie_id)
+                thirty_recommendations.remove(movie_id)
+        print("Tmpr:", tempr)
+        print("thrity:", thirty_recommendations)
+
+        for movie_id in not_interested_items:
+            if movie_id is not None:
+                thirty_recommendations.remove(movie_id)
+                tempr.remove(movie_id)
+
+        if not (watched_items or not_interested_items):
+            for t in tempr:
+                new_recommendation = Recommendation(user_id = user_id, movie_id = t)
+                db.session.add(new_recommendation)
+            db.session.commit()
+            return redirect(url_for('views.home'))
+
+    t = MovieCards.remove_watched_ids(tempr, user_id)
+    MovieCards.display_information(t)
+    displayed = MovieCards.display_information(t)
+    session['thirty_recommendations'] = thirty_recommendations
+    session['tempr'] = tempr
+    return render_template('quizsimilar.html', user=current_user, displayed=displayed)
  
 @views.route('/newquiz', methods=['GET', 'POST'])
 @login_required
@@ -84,3 +112,4 @@ def quiz_new():
         pass
 
     return render_template('newquiz.html', user=current_user)
+
