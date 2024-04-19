@@ -112,4 +112,3 @@ class Friend(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id_1 = db.Column(db.Integer, db.ForeignKey('user.id'))
     user_id_2 = db.Column(db.Integer)
-
