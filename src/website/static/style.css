@@ -168,10 +168,6 @@ header {
     transition: .5s;
 }
 
-.navigation .btnLogin-popup:hover {
-    /* background: #fff; */
-}
-
 .wrapper {
     position: relative;
     width: 400px;
