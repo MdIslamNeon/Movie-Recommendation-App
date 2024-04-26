@@ -19,7 +19,7 @@ Menu top bar (on every page)
 
 TO-DO:
 
-  - MySQL -> (Michael & Shambhavi)
+  - SQLite -> (Michael & Shambhavi)
   - Store:
     - Private:  username, email password, security questions
     - Public: watchlist, wishlist, preferred genre + actors/actress, Reviews from users
@@ -27,11 +27,11 @@ TO-DO:
   - IMDb API (API that calls to a database) -> (Md & Alec)
   - Intermediate script (Python)
     - Calls IMDb API for all movie-related information
-    - Flask?
+    - Flask
    
   - Quizzes -> (Llorenzo & Kevin & ~Shambhavi~)
     
   - Front-end -> (Arman & Ismael)
     - HTML, CSS, JavaScript?
-    - Bootstrap? (Extension of CSS)
+    - Bootstrap (Extension of CSS)
 
