@@ -93,14 +93,12 @@ class QuizFunctions():
 
         return final + initial
 
-            
-   
 class DBAdditions():
     def extract_movie_titles(url):
         try:
             response = requests.get(url)
             soup = BeautifulSoup(response.text, 'html.parser')
-            h2_tags = soup.find_all('h2')
+            h2_tags = soup.find_all('h3')
             movie_titles = []
             for tag in h2_tags:
                 a_tags = tag.find_all('a')
