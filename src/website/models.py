@@ -98,6 +98,11 @@ class Review(db.Model):
     timestamp = db.Column(db.DateTime(timezone=True), default =func.now())
     review_text = db.Column(db.Text)
 
+    def __init__(self, user_id, movie_id, text):
+        self.user_id = user_id
+        self.movie_id = movie_id
+        self.review_text = text
+
 class Recommendation(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
@@ -112,3 +117,16 @@ class Friend(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id_1 = db.Column(db.Integer, db.ForeignKey('user.id'))
     user_id_2 = db.Column(db.Integer)
+
+    def __init__(self, user_id, f_id):
+        self.user_id1 = user_id
+        self.user_id2 = f_id
+
+class NotInterested(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
+    movie_id = db.Column(db.Integer, db.ForeignKey('movies.movie_id'))
+
+    def __init__(self, user_id, movie_id):
+        self.user_id = user_id
+        self.movie_id = movie_id
