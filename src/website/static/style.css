@@ -102,7 +102,7 @@ body {
     justify-content: center;
     align-items: center;
     min-height: 100vh;
-    background: url('background3.png') no-repeat;
+    background: black;
     background-size: cover;
     background-position: center;
 }
@@ -378,7 +378,7 @@ header {
 
 .container {
     color: white;
-    justify-content: center;
+    /* justify-content: center; */
 }
 
 .shadow {
@@ -388,4 +388,23 @@ header {
     border: 5px solid white;
     background-color: rgb(0,0,0); /* Fallback color */
     background-color: rgba(0,0,0, 0.4);
+}
+
+.movie-container {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.form-group {
+    width: 20%;
+    /* margin: 0 10px 20px 0; */
+    margin-bottom: -3;
+}
+
+.form-group img {
+    width: 100%;
+}
+
+.checkboxes {
+    margin-top: 10px;
 }

@@ -4,16 +4,22 @@
 
 <form method="POST">
     <h1 align="center" id="sign-up" style="color: white;">Current Recommendations</h3>
-    {% for key in displayed.keys() %}
-    <div class="form-group" style="color: white;">
-        <p>Title: {{ displayed[key]['title'] }}</p>
-        <p>URL: {{ displayed[key]['url'] }}</p>
-        <p>Year: {{ displayed[key]['year'] }}</p>
-        <input type="checkbox" id="w{{ key }}" name="w{{ key }}" value="{{ displayed[key]['movie_id'] }}">
-        <label for="w{{ key }}">Watched</label>
+    <br>
+    <div class="movie-container">
+        {% for key in displayed.keys() %}
+        <div class="form-group" style="color: white;">
+            <div style="width: 200px; height: 50px; font-size: 12;">
+                <p>{{ displayed[key]['title']}} ({{ displayed[key]['year'] }})</p>
+            </div>
+            <img src="{{ displayed[key]['url'] }}" alt="Movie Poster" style="height: 270px; width: 200px;">
 
-        <input type="checkbox" id="ni{{ key }}" name="ni{{ key }}" value="{{ displayed[key]['movie_id'] }}">
-        <label for="ni{{ key }}">Not Interested</label>
+            <div class="checkboxes">
+                <input type="checkbox" id="w{{ key }}" name="w{{ key }}" value="{{ displayed[key]['movie_id'] }}">
+                <label for="w{{ key }}">Watched</label>
+    
+                <input type="checkbox" id="ni{{ key }}" name="ni{{ key }}" value="{{ displayed[key]['movie_id'] }}">
+                <label for="ni{{ key }}">Not Interested</label>
+            </div>
     </div>
     {% endfor %}
     <button type="submit" class="btn btn-primary">Submit</button>
