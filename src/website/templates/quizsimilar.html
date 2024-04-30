@@ -9,7 +9,7 @@
             <div style="width: 200px; height: 50px; font-size: 12;">
                 <p>{{ displayed[key]['title']}} ({{ displayed[key]['year'] }})</p>
             </div>
-            <img src="{{ displayed[key]['url'] }}" alt="Movie Poster" style="height: 270px; width: 200px;">
+            <img src="{{ displayed[key]['url'] }}" alt="Movie Poster" style="height: 270px; width: 200px; border: 2px solid white;">
 
             <div class="checkboxes">
                 <input type="checkbox" id="w{{ key }}" name="w{{ key }}" value="{{ displayed[key]['movie_id'] }}">
