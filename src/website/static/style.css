@@ -379,10 +379,11 @@ header {
 .container {
     color: white;
     /* justify-content: center; */
+    margin-top: 100px;
 }
 
 .shadow {
-    margin-top: 20vh;
+    /* margin-top: 20vh; */
     width: 50vh;
     margin-left: 35vh;
     border: 5px solid white;
@@ -407,4 +408,45 @@ header {
 
 .checkboxes {
     margin-top: 10px;
+}
+
+.quiz-container {
+    background-color: #f0f0f0;
+    padding: 20px;
+    border-radius: 10px;
+    color: black;
+    text-align: center;
+}
+
+.genre-selection-form {
+    margin-bottom: 20px;
+}
+
+.genre-checkbox {
+    margin-right: 10px;
+}
+
+.form-check {
+    display: inline-flex;
+    align-items: center;
+    margin-right: 10px;
+}
+
+.actors-by-genre {
+    margin-top: 20px;
+}
+
+.actor {
+    background-color: #fff;
+    padding: 10px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+}
+
+.quiz-actions {
+    margin-top: 20px;
+}
+
+header {
+    position: fixed;
 }

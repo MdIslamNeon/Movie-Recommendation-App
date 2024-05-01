@@ -4,94 +4,136 @@ from imdb import Cinemagoer
 from sqlalchemy import and_
 from . import db
 import requests
+import random
 from bs4 import BeautifulSoup
+import itertools
 
 class QuizFunctions():
+    def search_movies(genres=None, actors=None, directors=None):
+        query = Movies.query
+        if genres:
+            query = query.join(Genre).filter(Genre.genre.in_(genres))
+        if actors:
+            query = query.join(Actor).filter(Actor.actor.in_(actors))
+        if directors:
+            query = query.join(Director).filter(Director.director.in_(directors))
+        query = query.distinct()
+    
+        return [movie.movie_id for movie in query.all()]
+
+
     def generate_similar_quiz_results(user_id):
         watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
-        recommendations = [recommendation.movie_id for recommendation in Recommendation.query.filter_by(user_id=user_id).all()]
-        genre_list = []
-        actor_list = []
-        director_list = []
-
-        for movie_id in watched_ids:
-            temp = Genre.query.filter_by(movie_id=movie_id).all()
-            temp1 = Actor.query.filter_by(movie_id=movie_id).all()
-            temp2 = Director.query.filter_by(movie_id=movie_id).all()
-            for t in temp:
-                genre_list.append(t.genre)
-            for a in temp1:
-                actor_list.append(a.actor)
-            for b in temp2:
-                director_list.append(b.director)
-        genre_list = list(set(genre_list))
-        actor_list = list(set(actor_list))
-        director_list = list(set(director_list))
-        """number_of_occurences = {}
-        number_of_occurences1 = {}
-        number_of_occurences2 = {}
-
-        for genre, actor, director in genre_list, actor_list, director_list:
-            if genre in number_of_occurences:
-                number_of_occurences[genre] += 1
-            else:
-                number_of_occurences[genre] = 1
-
-
-            if actor in number_of_occurences1:
-                number_of_occurences1[actor] += 1
-            else:
-                number_of_occurences1[actor] = 1
-
-
-            if actor in number_of_occurences2:
-                number_of_occurences2[director] += 1
-            else:
-                number_of_occurences2[director] = 1"""
-
-
-        #if key genre in numoccurance < .05 * numwatchedmovies:
-         #   remove the genre from genrelist
-
-        movies_query = Movies.query \
-            .join(Director) \
-            .join(Genre) \
-            .join(Actor)
-
-        if director_list and genre_list and actor_list:
-            result_query = movies_query.filter(
-                and_(
-                    Director.director.in_(director_list),
-                    Genre.genre.in_(genre_list),
-                    Actor.actor.in_(actor_list)
-                )
-            )
-        filtered_movie_ids = [movie.movie_id for movie in result_query.all()]
-        initial = [movie_id for movie_id in filtered_movie_ids if movie_id not in watched_ids]
-        if len(filtered_movie_ids) < 30:
-            if director_list and genre_list and actor_list:
-                result_query = movies_query.filter(
-                    and_(
-                        Director.director.in_(director_list),
-                        Genre.genre.in_(genre_list)
-                    )
-                )
-                result_query1 = movies_query.filter(
-                    and_(
-                        Director.director.in_(director_list),
-                        Actor.actor.in_(actor_list)
-                    )
-                )
-
-            a = [movie.movie_id for movie in result_query.all()]
-            b = [movie.movie_id for movie in result_query1.all()]
-            filtered_movie_ids = a + b
-            final = [movie_id for movie_id in filtered_movie_ids if movie_id not in watched_ids]
-
-
+        g = 0.25
+        a = 0.35
+        d = 0.1
+        threshold_g = max(1, int(len(watched_ids) * g))
+        threshold_a = max(1, int(len(watched_ids) * a))
+        threshold_d = max(1, int(len(watched_ids) * d))
+        genre_count = {}
+        actor_count = {}
+        director_count = {}
         
+        for movie_id in watched_ids:
+            genres = Genre.query.filter_by(movie_id=movie_id).all()
+            actors = Actor.query.filter_by(movie_id=movie_id).all()
+            directors = Director.query.filter_by(movie_id=movie_id).all()
+    
+            for genre in genres:
+                if genre.genre in genre_count:
+                    genre_count[genre.genre] += 1
+                else:
+                    genre_count[genre.genre] = 1
+                    
+            for actor in actors:
+                if actor.actor in actor_count:
+                    actor_count[actor.actor] += 1
+                else:
+                    actor_count[actor.actor] = 1
+                    
+            for director in directors:
+                if director.director in director_count:
+                    director_count[director.director] += 1
+                else:
+                    director_count[director.director] = 1
+                    
+        filtered_genre_count = {k: v for k, v in genre_count.items() if v >= threshold_g}
+        filtered_actor_count = {k: v for k, v in actor_count.items() if v >= threshold_a}
+        filtered_director_count = {k: v for k, v in director_count.items() if v >= threshold_d}
+        
+        sorted_genre_count = dict(sorted(filtered_genre_count.items(), key=lambda item: item[1], reverse=True))
+        sorted_actor_count = dict(sorted(filtered_actor_count.items(), key=lambda item: item[1], reverse=True))
+        sorted_director_count = dict(sorted(filtered_director_count.items(), key=lambda item: item[1], reverse=True))
 
-        return final + initial
+        preferred_genres = list(sorted_genre_count.keys())
+        preferred_actors = list(sorted_actor_count.keys())
+        preferred_directors = list(sorted_director_count.keys())
+
+        writers = []
+        
+        results = QuizFunctions.generate_combinations(preferred_genres, preferred_actors, preferred_directors, writers)
+        result = GeneralFunctions.remove_watched_ids(results, user_id)
+        return result
+    
+    def generate_combinations(genres, actors, directors, writers):
+        result = set()
+        if  genres and actors and directors and writers:
+            for genre, actor, director, writers in itertools.product(genres, actors, directors, writers):
+                result.update(QuizFunctions.search_movies(genres=[genre], actors=[actor], directors=[director], writers=[writers]))
+            for actor, director, writers in itertools.product(actors, directors, writers):
+                result.update(QuizFunctions.search_movies(actors=[actor], directors=[director], writers=[writers]))
+            for actor, genre, writers in itertools.product(actors, genres, writers):
+                result.update(QuizFunctions.search_movies(actors=[actor], genres=[genre], writers=[writers]))
+            for genre, director, writers in itertools.product(genres, directors, writers):
+                result.update(QuizFunctions.search_movies(genres=[genre], directors=[director], writers=[writers]))
+
+        if genres and actors and directors:
+            for genre, actor, director in itertools.product(genres, actors, directors):
+                result.update(QuizFunctions.search_movies(genres=[genre], actors=[actor], directors=[director]))
+            for actor, director in itertools.product(actors, directors):
+                result.update(QuizFunctions.search_movies(actors=[actor], directors=[director]))
+            for actor, genre in itertools.product(actors, genres):
+                result.update(QuizFunctions.search_movies(actors=[actor], genres=[genre]))
+            for genre, director in itertools.product(genres, directors):
+                result.update(QuizFunctions.search_movies(genres=[genre], directors=[director]))
+    
+        return list(result)
+    
+    def genre_selection(selected_genres):
+        actors_by_genre = {}
+        for genre in selected_genres:
+            query = db.session.query(Actor.actor).join(Movies).join(Genre).filter(Genre.genre == genre)
+            actors = query.distinct().all()
+            actor_names = [actor[0] for actor in actors]
+            if len(actor_names) > 20:
+                actors_by_genre[genre] = random.sample(actor_names, 20)
+            else:
+                actors_by_genre[genre] = actor_names
+
+        return actors_by_genre
+
+    def process_items(user_id, items, action, tempr, thirty_recommendations):
+        for movie_id in items:
+            if movie_id is not None:
+                if action == 'watched':
+                    DBAdditions.add_watched(user_id, movie_id)
+                elif action == 'not_interested':
+                    DBAdditions.add_not_interested(user_id, movie_id)
+            
+                try:
+                    tempr.remove(movie_id)
+                    thirty_recommendations.remove(movie_id)
+                except ValueError:
+                    pass
+
+        db.session.commit()
+
+class GeneralFunctions():
+    def remove_watched_ids(movie_id_list, user_id):
+        watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
+        not_interested_ids = [not_interested.movie_id for not_interested in NotInterested.query.filter_by(user_id=user_id).all()]
+        new_list = [movie_id for movie_id in movie_id_list if movie_id not in watched_ids and movie_id not in not_interested_ids]
+        return new_list
 
 class DBAdditions():
     def extract_movie_titles(url):

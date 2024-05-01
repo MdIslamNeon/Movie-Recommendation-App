@@ -108,8 +108,33 @@ def quiz_similar():
 @login_required
 def quiz_new():
     user_id = current_user.id
+    genre_list = ['Action', 'Adventure', 'Animation', 'Biography', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family',
+                  'Fantasy', 'Film-Noir', 'History', 'Horror', 'Music', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Short',
+                  'Sport', 'Thriller', 'War', 'Western']
+
     if request.method == 'POST':
-        pass
+        genre_select = [request.form[key] for key in request.form if key.startswith('s')]
+        session['selected_genres'] = genre_select
+        if genre_select:
+            session['run1'] = True
+            session.pop('run2', None)
+            return redirect(url_for('views.quiz_new'))
 
-    return render_template('newquiz.html', user=current_user)
+    if 'run1' not in session:
+        return render_template('newquiz.html', user=user_id, stage='genre_selection', genre_list=genre_list)
 
+    if 'run2' not in session:
+        selected_genres = session.get('selected_genres', [])
+        actor_list = QuizFunctions.genre_selection(selected_genres) if selected_genres else {}
+        session['run2'] = True
+        return render_template('newquiz.html', user=user_id, stage='actor_display', actor_list=actor_list)
+    
+    return render_template('newquiz.html', user=user_id, stage='completion')
+
+@views.route('/reset_quiz')
+@login_required
+def reset_quiz():
+    session.pop('run1', None)
+    session.pop('run2', None)
+    session.pop('selected_genres', None)
+    return redirect(url_for('views.quiz_new'))
