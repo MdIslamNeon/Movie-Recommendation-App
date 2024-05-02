@@ -1,7 +1,5 @@
-# store the standard routes for the website 
 from flask import Blueprint, render_template, request, session, redirect, url_for
 from . import db
-# Blueprint is a way to seperate the app out for all of the views into different files
 from flask_login import login_required, current_user
 from .models import Recommendation, WatchedMovie
 from .functions import QuizFunctions, MovieCards, DBAdditions
@@ -54,54 +52,39 @@ def quiz():
 def quiz_similar():
     #function needs alot of cleaning along with the attached methods
     user_id = current_user.id 
-    if 'thirty_recommendations' not in session:
+    thirty_recommendations = QuizFunctions.generate_similar_quiz_results(user_id)
+    tempr = thirty_recommendations[:10]
+
+    """if 'thirty_recommendations' not in session:
         session['thirty_recommendations'] = []
     if 'tempr' not in session:
         session['tempr'] = []
-   
-    thirty_recommendations = session['thirty_recommendations']
-    tempr = session['tempr']
-    if thirty_recommendations == 0 or len(tempr) < 10:
-        thirty_recommendations = QuizFunctions.generate_similar_quiz_results(user_id)
-        tempr = thirty_recommendations[:10]
+        
+    if len(session['thirty_recommendations']) < 10:
+        session['thirty_recommendations'] = QuizFunctions.generate_similar_quiz_results(user_id)
+        session['tempr'] = session['thirty_recommendations'][:10]
+    
+    elif len(session['tempr']) < 10:
+        session['tempr'] = session['thirty_recommendations'][:10]
+        """
 
     if request.method == 'POST':
-        watched_items = []
-        not_interested_items = []
-        for key in request.form.keys():
-            if key.startswith('w'):
-                watched_items.append(int(request.form[key]))
-            elif key.startswith('ni'):
-                not_interested_items.append(int(request.form[key]))
-        print("Tmpr:", tempr)
-        print("thrity:", thirty_recommendations)
-        print("Watched Items:", watched_items)
-        print("Not Interested Items:", not_interested_items)
-        for movie_id in watched_items:
-            if watched_items is not None:
-                DBAdditions.add_watched(user_id, movie_id)
-                tempr.remove(movie_id)
-                thirty_recommendations.remove(movie_id)
-        print("Tmpr:", tempr)
-        print("thrity:", thirty_recommendations)
+        watched_items = [int(request.form[key]) for key in request.form if key.startswith('w')]
+        not_interested_items = [int(request.form[key]) for key in request.form if key.startswith('ni')]
 
-        for movie_id in not_interested_items:
-            if movie_id is not None:
-                thirty_recommendations.remove(movie_id)
-                tempr.remove(movie_id)
+        QuizFunctions.process_items(user_id, watched_items, 'watched', tempr, thirty_recommendations)
+        QuizFunctions.process_items(user_id, not_interested_items, 'not_interested', tempr, thirty_recommendations)
+        
 
         if not (watched_items or not_interested_items):
-            for t in tempr:
-                new_recommendation = Recommendation(user_id = user_id, movie_id = t)
+            for t in session['tempr']:
+                new_recommendation = Recommendation(user_id=user_id, movie_id=t)
                 db.session.add(new_recommendation)
             db.session.commit()
             return redirect(url_for('views.home'))
+        
+    displayed = MovieCards.display_information(tempr)
 
-    t = MovieCards.remove_watched_ids(tempr, user_id)
-    MovieCards.display_information(t)
-    displayed = MovieCards.display_information(t)
-    session['thirty_recommendations'] = thirty_recommendations
-    session['tempr'] = tempr
     return render_template('quizsimilar.html', user=current_user, displayed=displayed)
  
 @views.route('/newquiz', methods=['GET', 'POST'])
@@ -114,10 +97,19 @@ def quiz_new():
 
     if request.method == 'POST':
         genre_select = [request.form[key] for key in request.form if key.startswith('s')]
+        actor_select = [request.form[key] for key in request.form if key.startswith('a')]
+        director_select = [request.form[key] for key in request.form if key.startswith('d')]
         session['selected_genres'] = genre_select
+        session['selected_actors'] = actor_select
+        session['selected_directors'] = director_select
         if genre_select:
             session['run1'] = True
-            session.pop('run2', None)
+            return redirect(url_for('views.quiz_new'))
+        if actor_select:
+            session['run2'] = True
+            return redirect(url_for('views.quiz_new'))
+        if director_select:
+            session['run3'] = True
             return redirect(url_for('views.quiz_new'))
 
     if 'run1' not in session:
@@ -125,9 +117,12 @@ def quiz_new():
 
     if 'run2' not in session:
         selected_genres = session.get('selected_genres', [])
-        actor_list = QuizFunctions.genre_selection(selected_genres) if selected_genres else {}
-        session['run2'] = True
+        actor_list = QuizFunctions.selection(selected_genres, 1) if selected_genres else {}
         return render_template('newquiz.html', user=user_id, stage='actor_display', actor_list=actor_list)
+    if 'run3' not in session:
+        selected_genres = session.get('selected_genres', [])
+        director_list = QuizFunctions.selection(selected_genres, 2) if selected_genres else {}
+        return render_template('newquiz.html', user=user_id, stage='director_display', director_list=director_list)
     
     return render_template('newquiz.html', user=user_id, stage='completion')
 
@@ -138,3 +133,5 @@ def reset_quiz():
     session.pop('run2', None)
     session.pop('selected_genres', None)
     return redirect(url_for('views.quiz_new'))
+
+

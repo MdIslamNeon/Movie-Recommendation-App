@@ -1,12 +1,11 @@
-from lib2to3.pytree import WildcardPattern
-from .models import Actor, Genre, Director, Movies, Writer, Language, Recommendation, WatchedMovie
+from .models import Actor, Genre, Director, Movies, Writer, Language, Recommendation, WatchedMovie, NotInterested
 from imdb import Cinemagoer
-from sqlalchemy import and_
 from . import db
 import requests
-import random
 from bs4 import BeautifulSoup
 import itertools
+import random
+
 
 class QuizFunctions():
     def search_movies(genres=None, actors=None, directors=None):
@@ -74,7 +73,7 @@ class QuizFunctions():
         results = QuizFunctions.generate_combinations(preferred_genres, preferred_actors, preferred_directors, writers)
         result = GeneralFunctions.remove_watched_ids(results, user_id)
         return result
-    
+
     def generate_combinations(genres, actors, directors, writers):
         result = set()
         if  genres and actors and directors and writers:
@@ -98,19 +97,33 @@ class QuizFunctions():
                 result.update(QuizFunctions.search_movies(genres=[genre], directors=[director]))
     
         return list(result)
-    
-    def genre_selection(selected_genres):
-        actors_by_genre = {}
-        for genre in selected_genres:
-            query = db.session.query(Actor.actor).join(Movies).join(Genre).filter(Genre.genre == genre)
-            actors = query.distinct().all()
-            actor_names = [actor[0] for actor in actors]
-            if len(actor_names) > 20:
-                actors_by_genre[genre] = random.sample(actor_names, 20)
-            else:
-                actors_by_genre[genre] = actor_names
 
-        return actors_by_genre
+
+
+    def selection(selected_list, a):
+        by_genre = {}
+        if a == 1:
+            for genre in selected_list:
+                query = db.session.query(Actor.actor).join(Movies).join(Genre).filter(Genre.genre == genre)
+                actors = query.distinct().all()
+                actor_names = [actor[0] for actor in actors]
+                if len(actor_names) > 20:
+                    by_genre[genre] = random.sample(actor_names, 20)
+                else:
+                    by_genre[genre] = actor_names
+        if a == 2:
+            for genre in selected_list:
+                query = db.session.query(Director.director).join(Movies).join(Genre).filter(Genre.genre == genre)
+                directors = query.distinct().all()
+                director_names = [director[0] for director in directors]
+                if len(director_names) > 20:
+                    by_genre[genre] = random.sample(director_names, 20)
+                else:
+                    by_genre[genre] = director_names
+
+        return by_genre
+
+
 
     def process_items(user_id, items, action, tempr, thirty_recommendations):
         for movie_id in items:
@@ -134,13 +147,13 @@ class GeneralFunctions():
         not_interested_ids = [not_interested.movie_id for not_interested in NotInterested.query.filter_by(user_id=user_id).all()]
         new_list = [movie_id for movie_id in movie_id_list if movie_id not in watched_ids and movie_id not in not_interested_ids]
         return new_list
-
+   
 class DBAdditions():
     def extract_movie_titles(url):
         try:
             response = requests.get(url)
             soup = BeautifulSoup(response.text, 'html.parser')
-            h2_tags = soup.find_all('h3')
+            h2_tags = soup.find_all('h2')
             movie_titles = []
             for tag in h2_tags:
                 a_tags = tag.find_all('a')
@@ -157,14 +170,22 @@ class DBAdditions():
     def add_movies(titles, year):
         ia = Cinemagoer()
         for title in titles:
-            if Movies.query.filter_by(title=title, year=year).first():
-                print(title, " already exists")
+            try:
+                if Movies.query.filter_by(title=title, year=year).first():
+                    print(title, " already exists")
+                    continue
 
-            else:
-                movie = ia.search_movie(title)[0]
-                ia.update(movie)
-                tid = movie.movieID
-                if movie['kind'] == 'movie':
+                else:
+                    movie_result = ia.search_movie(title)
+                    if not movie_result:
+                        print(title, " doesn't exist")
+                        continue
+                    movie = movie_result[0]
+                    ia.update(movie)
+                    if movie['kind'] != 'movie':
+                        print(title, " isn't a movie")
+                        continue
+                    tid = movie.movieID
                     if tid and movie.get('full-size cover url') is not None:
                         new_movie = Movies(movie_id = tid, title=title, url=movie['full-size cover url'], year=year)
                         db.session.add(new_movie)
@@ -212,12 +233,37 @@ class DBAdditions():
                     else:
                         print(title, " doesnt have cast")
                     db.session.commit()
+            except Exception as e:
+                db.session.rollback()
+                print(e)
 
     def add_watched(user_id, movie_id):
-        #if it exists filter
-        new_watched_movie = WatchedMovie(user_id = user_id, movie_id=movie_id)
-        db.session.add(new_watched_movie)
-        db.session.commit()
+        movie_exists = Movies.query.filter_by(movie_id=movie_id).first()
+        watched = WatchedMovie.query.filter_by(movie_id=movie_id, user_id=user_id).first()
+        if not movie_exists:
+            print(user_id, " tried to add movie ", movie_id, " that doesnt exist in movie table")
+        if not watched:
+            try:
+                new_watched_movie = WatchedMovie(user_id = user_id, movie_id=movie_id)
+                db.session.add(new_watched_movie)
+                db.session.commit()
+            except Exception as e:
+                 db.session.rollback()
+                 print(e)
+
+    def add_not_interested(user_id, movie_id):
+        movie_exists = Movies.query.filter_by(movie_id=movie_id).first()
+        in_not_interested = WatchedMovie.query.filter_by(movie_id=movie_id, user_id=user_id).first()
+        if not movie_exists:
+            print(user_id, " tried to add movie ", movie_id, " that doesnt exist in movie table")
+        if not in_not_interested:
+            try:
+                new_not_interested = NotInterested(user_id = user_id, movie_id=movie_id)
+                db.session.add(new_not_interested)
+                db.session.commit()
+            except Exception as e:
+                 db.session.rollback()
+                 print(e)
 
 class MovieCards():
     def display_information(movie_id_list):
@@ -232,10 +278,22 @@ class MovieCards():
             }
             returned_info[tid] = movie_info
         return returned_info
+"""       
+    def display_friend_watch(user_id, time):
+        t = []
+        fl = GeneralFunctions.get_friend_list(user_id)
+        for friend in friend_list:
+            query watched movies
+            if (movie.timestamp > time)
+            
 
-    def remove_watched_ids(movie_id_list, user_id):
-        watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
-        new = [movie_id for movie_id in movie_id_list if movie_id not in watched_ids]
-        return new
+        sortedt = sort(t.bytimestamp)
+        return sortedt
 
-        
+    def reveiws(user_id, number):
+        pass
+    #grabs friendlist reviews
+    def update(6 params, x, time):
+        reviews(movie_id, x+10)
+        10, 11-20, 
+         display_friend_watch(time)"""
