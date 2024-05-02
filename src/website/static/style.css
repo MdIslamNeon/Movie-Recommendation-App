@@ -450,3 +450,68 @@ header {
 header {
     position: fixed;
 }
+
+.dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.dropdown-content {
+    margin-top: 0.4rem;
+    margin-right: 2rem;
+    /* left: 0;
+    top: 100%; */
+    width: 100%;
+    display: none;
+    position: absolute;
+    background-color: white;
+    min-width: 180px;
+    box-shadow: 0 8px 16px 0 rgba(0,0,0,0.2);
+    z-index: 999;
+    border-radius: 25px 25px;
+    /* padding-left: 12px; */
+}
+
+.dropdown-content a {
+    color: black;
+    padding: 10px 10px;
+    text-decoration: none;
+    text-align: center;
+    display: block;
+    align-items: center;
+    margin-right: 2rem;
+    padding-bottom: 0.5rem;
+}
+
+.dropdown-content a:hover {
+    background-color: #f1f1f1;
+    text-align: center;
+    text-decoration: none;
+    border-radius: 20px;
+    margin-right: 2rem;
+}
+
+.profile-button:hover + .dropdown-content,
+.dropdown-content:hover {
+  display: block;
+  left: -20px;
+}
+
+.profile-button {
+    background-color: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.arrow-down {
+    position: absolute;
+    top: 50%; 
+    transform: translateY(-50%);
+    margin-left: 5px;
+    width: 0;
+    height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 6px solid #fff;
+  }
