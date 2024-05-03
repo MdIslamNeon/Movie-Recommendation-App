@@ -351,32 +351,51 @@ header {
     margin-top: -2rem;
 }
 
+/* The actual box sizzes in the quiz page*/
 .box {
-    width: 400px;
+    width: 500px; 
     height: 300px;
     font-size: 2em;
     text-align: center;
     border-radius: 15px;
-    border: 2px solid aliceblue;
+    border: 6px solid aliceblue;
     color: white;
 }
 
+/*TOP title for quiz page */
+.text1, .text2 {
+    text-align: center;
+    font-family: Copperplate;
+    font-size: 3em;
+}
+
+/*Boxes for Quizes */
 #box1 {
-    background-color: #4a4a4a
+    /*new recommendation*/
+    background-color: #800f1e
 }
 
 #box2 {
-    background-color: #4a4a4a
+    /*Similar Recommendation*/
+    background-color: #800f1e
 }
 
+/*Text inside boxs 1 and 2 */
+.box p {
+    font-family: Gill Sans, Verdana;
+    font-size: medium;
+}
+
+
+
 #box1:hover {
-    background-color: #202225;
-    border-color: #007bff;
+    background-color: #000000;
+    border-color: #fefefe;
 }
 
 #box2:hover {
-    background-color: #202225;
-    border-color: #007bff;
+    background-color: #000000;
+    border-color: #fefefe;
 }
 
 .box:hover {
