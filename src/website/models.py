@@ -108,11 +108,6 @@ class Recommendation(db.Model):
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     movie_id = db.Column(db.Integer, db.ForeignKey('movies.movie_id'))
 
-    # a better way of having 10 recommendations rather than individually listing each rec column
-    __table_args = (
-        db.CheckConstraint("user_id <= 10"),
-    )
-
 class Friend(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id_1 = db.Column(db.Integer, db.ForeignKey('user.id'))

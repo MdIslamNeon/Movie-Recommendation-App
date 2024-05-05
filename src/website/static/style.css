@@ -543,3 +543,19 @@ header {
     border-right: 6px solid transparent;
     border-top: 6px solid #fff;
   }
+
+  .catch-phrase {
+    font-family: fantasy; 
+    font-size: 50px; 
+    margin-top: -300px; 
+    text-align: center;
+
+}
+
+.lead.description {
+    font-family:'Times New Roman', Times, serif;
+    color: #ddd; 
+    margin-top: -300px;
+    text-align: center;
+  /* border: 3px solid green; */
+}

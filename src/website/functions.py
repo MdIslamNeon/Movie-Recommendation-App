@@ -8,7 +8,7 @@ import random
 
 
 class QuizFunctions():
-    def search_movies(genres=None, actors=None, directors=None):
+    def search_movies(genres=None, actors=None, directors=None, writers=None):
         query = Movies.query
         if genres:
             query = query.join(Genre).filter(Genre.genre.in_(genres))
@@ -16,10 +16,11 @@ class QuizFunctions():
             query = query.join(Actor).filter(Actor.actor.in_(actors))
         if directors:
             query = query.join(Director).filter(Director.director.in_(directors))
+        if writers:
+            query = query.join(Writer).filter(Writer.writer.in_(writers))
         query = query.distinct()
     
         return [movie.movie_id for movie in query.all()]
-
 
     def generate_similar_quiz_results(user_id):
         watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
@@ -67,10 +68,8 @@ class QuizFunctions():
         preferred_genres = list(sorted_genre_count.keys())
         preferred_actors = list(sorted_actor_count.keys())
         preferred_directors = list(sorted_director_count.keys())
-
-        writers = []
         
-        results = QuizFunctions.generate_combinations(preferred_genres, preferred_actors, preferred_directors, writers)
+        results = QuizFunctions.generate_combinations(preferred_genres, preferred_actors, preferred_directors, [])
         result = GeneralFunctions.remove_watched_ids(results, user_id)
         return result
 
@@ -98,8 +97,6 @@ class QuizFunctions():
     
         return list(result)
 
-
-
     def selection(selected_list, a):
         by_genre = {}
         if a == 1:
@@ -123,15 +120,20 @@ class QuizFunctions():
 
         return by_genre
 
-
+    def get_writers(writer_ids):
+        writers = Writer.query.filter(Writer.movie_id.in_(writer_ids)).distinct().all()
+        writer_names = [writer.writer for writer in writers]
+        return writer_names           
 
     def process_items(user_id, items, action, tempr, thirty_recommendations):
         for movie_id in items:
             if movie_id is not None:
                 if action == 'watched':
-                    DBAdditions.add_watched(user_id, movie_id)
+                    #DBAdditions.add_watched(user_id, movie_id)
+                    pass
                 elif action == 'not_interested':
-                    DBAdditions.add_not_interested(user_id, movie_id)
+                    pass
+                    #DBAdditions.add_not_interested(user_id, movie_id)
             
                 try:
                     tempr.remove(movie_id)
@@ -139,7 +141,8 @@ class QuizFunctions():
                 except ValueError:
                     pass
 
-        db.session.commit()
+        #db.session.commit()
+
 
 class GeneralFunctions():
     def remove_watched_ids(movie_id_list, user_id):
@@ -147,7 +150,8 @@ class GeneralFunctions():
         not_interested_ids = [not_interested.movie_id for not_interested in NotInterested.query.filter_by(user_id=user_id).all()]
         new_list = [movie_id for movie_id in movie_id_list if movie_id not in watched_ids and movie_id not in not_interested_ids]
         return new_list
-   
+
+
 class DBAdditions():
     def extract_movie_titles(url):
         try:
@@ -264,6 +268,22 @@ class DBAdditions():
             except Exception as e:
                  db.session.rollback()
                  print(e)
+
+    def add_recommended(user_id, movie_id_list):
+        for movie_id in movie_id_list:
+            movie_exists = Movies.query.filter_by(movie_id=movie_id).first()
+            in_recommended = Recommendation.query.filter_by(movie_id=movie_id, user_id=user_id).first()
+            if not movie_exists:
+                print(user_id, " tried to add movie ", movie_id, " that doesnt exist in movie table")
+            if not in_recommended:
+                try:
+                    new_recommendation = Recommendation(user_id = user_id, movie_id=movie_id)
+                    db.session.add(new_recommendation)
+                    db.session.commit()
+                except Exception as e:
+                    db.session.rollback()
+                    print(e)
+
 
 class MovieCards():
     def display_information(movie_id_list):
