@@ -14,14 +14,17 @@ app = create_app()
 @click.argument('url')
 @click.argument('year')
 @with_appcontext
+#command to add movies from a given URL to the database
 def add_movies_command(url, year): 
     if not validators.url(url):
         print("invalid Url")
     else:
+        # Extract movie titles from the provided URL using a custom function
         movie_titles = DBAdditions.extract_movie_titles(url)
+         # Add the extracted movie titles to the database for the specified year
         DBAdditions.add_movies(movie_titles, year)
         print("finished")
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5008)
+    app.run(debug=True, port=5002)
 
