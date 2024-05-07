@@ -1,29 +1,68 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for
 from . import db
+from sqlalchemy import desc
 from flask_login import login_required, current_user
-from .models import Recommendation, WatchedMovie
+from .models import Recommendation, WatchedMovie, User, Friend, Review, Movies #last 4 should be moved to functions along with code for feed too lazy built it here
 from .functions import QuizFunctions, MovieCards, DBAdditions, GeneralFunctions
 
 #set up a blueprint for the flask application
 views = Blueprint('views', __name__) 
 
-# create a route 
-@views.route('/')
-@views.route('/home')
+@views.route('/', methods=['GET', 'POST'])
+@views.route('/home', methods=['GET', 'POST'])
 @login_required
-#Changed this ****
 def home():
-    user_id = current_user.id
-    return render_template("home.html", user=current_user)
+    if request.method == 'POST':
+        if 'review' in request.form:
+            review_text = request.form.get('review')
+            movie_id = request.form.get('movie_id')
+            if review_text:
+                new_review = Review(user_id=current_user.id, movie_id=movie_id, review_text=review_text)
+                db.session.add(new_review)
+                db.session.commit()
+        elif 'add_friend' in request.form:
+            friend_id = request.form.get('add_friend')
+            new_friend = Friend(user_id_1=current_user.id, user_id_2=friend_id)
+            db.session.add(new_friend)
+            db.session.commit()
+        return redirect(url_for('views.home'))
 
-# Route for the user's profile page
+    user_id = current_user.id
+    watched_movies_query = WatchedMovie.query.filter_by(user_id=user_id).order_by(desc(WatchedMovie.timestamp))
+    #last 4 should be moved to functions along with code for feed too lazy built it here -- this code is what should be pulled out
+    movies_details = {}
+    for watched_movie in watched_movies_query.all():
+        movie_info = Movies.query.get(watched_movie.movie_id)
+        reviews = Review.query.filter_by(movie_id=watched_movie.movie_id).order_by(desc(Review.timestamp)).all()
+        review_details = []
+        for review in reviews:
+            reviewer = User.query.get(review.user_id)
+            review_details.append({
+                'text': review.review_text,
+                'author': reviewer.username,
+                'author_id': reviewer.id,
+                'is_friend': reviewer.id == user_id or reviewer.id in [f.user_id_2 for f in Friend.query.filter_by(user_id_1=user_id).all()]
+            })
+        movies_details[movie_info.title] = {
+            'id': movie_info.movie_id,
+            'year': movie_info.year,
+            'url': movie_info.url,
+            'reviews': review_details,
+            'can_review': True,
+            'timestamp': watched_movie.timestamp
+        }
+        
+    sorted_movies_details = dict(sorted(movies_details.items(), key=lambda item: item[1]['timestamp'], reverse=True))
+
+    return render_template("home.html", user=user_id, movies_details=sorted_movies_details)
+
+
 @views.route('/profile', methods=['GET', 'POST'])
 @login_required	
 def profile():
     user_id = current_user.id
     recommended_ids = [recommended.movie_id for recommended in Recommendation.query.filter_by(user_id=user_id).all()]
     watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
-    # Handle form submission to mark movies as watched
     if request.method == 'POST':
         watched_items = [int(request.form[key]) for key in request.form if key.startswith('w')]
         """for recommendation_id in selected_recommendations:
@@ -49,7 +88,6 @@ def quiz_similar():
     user_id = current_user.id
 
     if request.method == 'POST':
-    # Retrieve and process movies marked as watched or not interested
         thirtyr = session.get('thirtyr', [])
         tempr = session.get('tempr', [])
         watched_items = [int(request.form[key]) for key in request.form if key.startswith('w')]
@@ -65,7 +103,6 @@ def quiz_similar():
             thirtyr.remove(movie_id)
             tempr.remove(movie_id)
         if not all_affected_items:
-        # Clean up existing recommendations and add new recommendations
             old_recommendations = Recommendation.query.filter_by(user_id=user_id).all()
             for recommendation in old_recommendations:
                 db.session.delete(recommendation)
@@ -75,7 +112,7 @@ def quiz_similar():
         session['thirtyr'] = thirtyr 
         session['tempr'] = tempr
         #regenerate thirtyr and tempr when they are less than 10
-# This initialzes the quiz results 
+
     if 'runqs1' not in session:
         session['runqs1'] = True
         thirtyr = QuizFunctions.generate_similar_quiz_results(user_id)
@@ -85,31 +122,25 @@ def quiz_similar():
 
     displayed = MovieCards.display_information(session.get('tempr', []))
     return render_template('quizsimilar.html', user=current_user, displayed=displayed)
- # Route for a new quiz based on genres, actors, directors, and languages
+ 
 @views.route('/newquiz', methods=['GET', 'POST'])
 @login_required
 def quiz_new():
     user_id = current_user.id
-     # List of possible genres for the quiz
     genre_list = ['Action', 'Adventure', 'Animation', 'Biography', 'Comedy', 'Crime', 'Documentary', 'Drama', 'Family',
                   'Fantasy', 'Film-Noir', 'History', 'Horror', 'Music', 'Musical', 'Mystery', 'Romance', 'Sci-Fi', 'Short',
                   'Sport', 'Thriller', 'War', 'Western']
 
- # Manageing the  quiz form submission and session data
     if request.method == 'POST':
         if 'selected_genres' not in session:
-            # Retrieve selected genres from the form data and store them in session
             genre_select = [request.form[key] for key in request.form if key.startswith('s')]
             session['selected_genres'] = genre_select
-            # Redirect to refresh the page and proceed to the next step
             return redirect(url_for('views.quiz_new'))
         if 'selected_actors' not in session:
-             # Retrieve selected actors from the form data and store them in session
             actor_select = [request.form[key] for key in request.form if key.startswith('a')]
             session['selected_actors'] = actor_select
-             # Redirect to refresh the page and proceed to the next step
             return redirect(url_for('views.quiz_new'))
-#Same Pattern of steps......cont
+
         if 'selected_directors' not in session:
             director_select = [request.form[key] for key in request.form if key.startswith('d')]
             session['selected_directors'] = director_select
@@ -135,47 +166,38 @@ def quiz_new():
                 DBAdditions.add_not_interested(user_id, movie)
             session['writer_info'] = movies_liked
             return redirect(url_for('views.quiz_new'))
-        
-        
-# Render templates based on the current stage of the quiz
 
-
-# If no genres have been selected, render the genre selection page
     if 'selected_genres' not in session:
         return render_template('newquiz.html', user=current_user, stage='genre_selection', genre_list=genre_list)
 
-# If no actors have been selected, retrieve the selected genres and render the actor selection page
     if 'selected_actors' not in session:
         selected_genres = session.get('selected_genres', [])
         actor_list = QuizFunctions.selection(selected_genres, 1) if selected_genres else {}
         return render_template('newquiz.html', user=current_user, stage='actor_display', actor_list=actor_list)
-# If no directors have been selected, retrieve the selected genres and render the director selection page
+
     if 'selected_directors' not in session:
         selected_genres = session.get('selected_genres', [])
         director_list = QuizFunctions.selection(selected_genres, 2) if selected_genres else {}
         return render_template('newquiz.html', user=current_user, stage='director_display', director_list=director_list)
-# If no languages have been selected, render the language selection page with a predefined list of languages
+
     if 'selected_languages' not in session:
         language_list = ['American Sign Language', 'Arabic', 'Bangla', 'Cantonese', 'Chaozhou', 'Chinese', 'Czech', 'Dinka', 
                          'Dutch', 'English', 'Finnish', 'French', 'German', 'Greek', 'Hebrew', 'Hindi', 'Indonesian', 'Irish', 
                          'Italian', 'Japanese', 'Korean', 'Latin', 'Mandarin', 'North American Indian', 'Nepali','Persian', 
                          'Portuguese', 'Russian', 'Spanish', 'Turkish']
         return render_template('newquiz.html', user=current_user, stage='language_display', language_list=language_list)
-
-# If no movies have been selected, generate and display movies based on previously selected genres, actors, and directors    
+    
     if 'selected_movies' not in session:
         movie_list = QuizFunctions.generate_combinations(session['selected_genres'], session['selected_actors'], session['selected_directors'], [])
         displayed = MovieCards.display_information(movie_list[:20])
         session['movies_displayed'] = movie_list
         return render_template('newquiz.html', user=current_user, stage='movie_display', displayed=displayed)
 
-# If no writer information has been provided, retrieve and display watched movies for feedback
     if 'writer_info' not in session:
         show_watched = session.get('selected_movies')
         new_displayed = MovieCards.display_information(show_watched)
         return render_template('newquiz.html', user=current_user, stage='movie_display2', displayed=new_displayed)
- 
- # Generate final movie recommendations based on quiz selections
+
     writer_ids = session.get('writer_info')
     writers = QuizFunctions.get_writers(writer_ids)
     movie_list = QuizFunctions.generate_combinations(session['selected_genres'],  session['selected_actors'], session['selected_directors'], writers)
@@ -210,6 +232,10 @@ def reset_quiz():
     session.pop('selected_movies', None)
     session.pop('writer_info', None)
     return redirect(url_for('views.quiz_new'))
+
+
+
+
 
 
 
