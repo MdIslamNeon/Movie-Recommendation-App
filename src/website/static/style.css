@@ -583,3 +583,68 @@ header {
     text-align: center;
   /* border: 3px solid green; */
 }
+
+
+/*quiz "Welcome to the Quiz !*/
+
+h1 {
+    font-family: 'Fantasy', 'Copperplate', sans-serif; /* Font family */
+    text-align: center; /* Horizontal center */
+    margin-top: 20px; /* Adjust margin for vertical position */
+}
+
+
+/* Style for hs "select generes" */
+h2 {
+    font-family: "Gill Sans", sans-serif;
+}
+
+
+
+/* question 1: quiz container*/
+
+/* Container styles */
+.quiz-container {
+    background-color: #141414; /* Black */
+    border: 4px solid #800f1e; /* Red */
+    color: white; /* White for text */
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    font-family: "Gill Sans", sans-serif;
+}
+
+/* Header inside the container */
+.quiz-container h2 {
+    font-family: "Gill Sans", sans-serif;
+    color: white; /* White for the header text */
+}
+
+/* Labels for the checkboxes */
+.genre-checkbox .form-check-label {
+    font-family: "Gill Sans", sans-serif;
+    color: white; /* White for the labels */
+}
+
+/* Checkbox input */
+.genre-checkbox .form-check-input {
+    accent-color: #800f1e; /* Red accent color for checkboxes */
+}
+
+/* Submit button */
+.quiz-container .btn {
+    background-color: #800f1e; /* Red */
+    border: none;
+    color: white; /* White text */
+    font-family: "Gill Sans", sans-serif;
+    font-weight: bold;
+    padding: 10px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+/* Button hover effect */
+.quiz-container .btn:hover {
+    background-color: #e01e37; /* Brighter red */
+    color: white; /* White text on hover */
+}
