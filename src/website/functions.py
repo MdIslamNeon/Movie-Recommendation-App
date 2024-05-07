@@ -7,9 +7,12 @@ import itertools
 import random
 
 
+#Search for movies based on provided filters such as genres, actors, directors, and writers.
+#This method joins the appropriate tables and applies filters to query movies that match the given criteria.
 class QuizFunctions():
     def search_movies(genres=None, actors=None, directors=None, writers=None):
-        query = Movies.query
+        query = Movies.query # Start with a base query on the Movies model
+         # Join and filter based on the provided criteria
         if genres:
             query = query.join(Genre).filter(Genre.genre.in_(genres))
         if actors:
@@ -18,12 +21,17 @@ class QuizFunctions():
             query = query.join(Director).filter(Director.director.in_(directors))
         if writers:
             query = query.join(Writer).filter(Writer.writer.in_(writers))
+       # Ensure distinct results by removing duplicates
         query = query.distinct()
     
         return [movie.movie_id for movie in query.all()]
 
     def generate_similar_quiz_results(user_id):
-        watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
+    #Generate a list of recommended movies based on the user's watch history.
+    #The method calculates the user's preferred genres, actors, and directors by analyzing watched movies.
+        watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()] # Retrieve the IDs of movies watched by the user
+       
+       # Set thresholds for filtering genres, actors, and directors
         g = 0.25
         a = 0.35
         d = 0.1
@@ -33,7 +41,8 @@ class QuizFunctions():
         genre_count = {}
         actor_count = {}
         director_count = {}
-        
+    
+    # Count the occurrence of genres, actors, and directors in watched movies  
         for movie_id in watched_ids:
             genres = Genre.query.filter_by(movie_id=movie_id).all()
             actors = Actor.query.filter_by(movie_id=movie_id).all()
@@ -56,7 +65,7 @@ class QuizFunctions():
                     director_count[director.director] += 1
                 else:
                     director_count[director.director] = 1
-                    
+    # Filter and sort based on the calculated thresholds            
         filtered_genre_count = {k: v for k, v in genre_count.items() if v >= threshold_g}
         filtered_actor_count = {k: v for k, v in actor_count.items() if v >= threshold_a}
         filtered_director_count = {k: v for k, v in director_count.items() if v >= threshold_d}
@@ -64,17 +73,19 @@ class QuizFunctions():
         sorted_genre_count = dict(sorted(filtered_genre_count.items(), key=lambda item: item[1], reverse=True))
         sorted_actor_count = dict(sorted(filtered_actor_count.items(), key=lambda item: item[1], reverse=True))
         sorted_director_count = dict(sorted(filtered_director_count.items(), key=lambda item: item[1], reverse=True))
-
+    # Get the preferred genres, actors, and directors
         preferred_genres = list(sorted_genre_count.keys())
         preferred_actors = list(sorted_actor_count.keys())
         preferred_directors = list(sorted_director_count.keys())
-        
+    
+    # Generate movie recommendations based on preferred genres, actors, and directors  
         results = QuizFunctions.generate_combinations(preferred_genres, preferred_actors, preferred_directors, [])
         result = GeneralFunctions.remove_watched_ids(results, user_id)
         return result
 
     def generate_combinations(genres, actors, directors, writers):
         result = set()
+     # Check all permutations including genres, actors, directors, and writers   
         if  genres and actors and directors and writers:
             for genre, actor, director, writers in itertools.product(genres, actors, directors, writers):
                 result.update(QuizFunctions.search_movies(genres=[genre], actors=[actor], directors=[director], writers=[writers]))
@@ -84,7 +95,7 @@ class QuizFunctions():
                 result.update(QuizFunctions.search_movies(actors=[actor], genres=[genre], writers=[writers]))
             for genre, director, writers in itertools.product(genres, directors, writers):
                 result.update(QuizFunctions.search_movies(genres=[genre], directors=[director], writers=[writers]))
-
+    # Check permutations without writers
         if genres and actors and directors:
             for genre, actor, director in itertools.product(genres, actors, directors):
                 result.update(QuizFunctions.search_movies(genres=[genre], actors=[actor], directors=[director]))
@@ -95,9 +106,14 @@ class QuizFunctions():
             for genre, director in itertools.product(genres, directors):
                 result.update(QuizFunctions.search_movies(genres=[genre], directors=[director]))
     
-        return list(result)
+        return list(result) # Return the result as a list
 
+   
     def selection(selected_list, a):
+   
+    #Generate a dictionary of actors or directors grouped by genre based on the input type 'a'.
+    # a=1 for actors, a=2 for directors.    
+        
         by_genre = {}
         if a == 1:
             for genre in selected_list:
@@ -121,6 +137,7 @@ class QuizFunctions():
         return by_genre
 
     def get_writers(writer_ids):
+    #Retrieve writer names based on the provided list of writer IDs
         writers = Writer.query.filter(Writer.movie_id.in_(writer_ids)).distinct().all()
         writer_names = [writer.writer for writer in writers]
         return writer_names           
@@ -152,9 +169,12 @@ class GeneralFunctions():
         return new_list
 
 
+
+
 class DBAdditions():
-    def extract_movie_titles(url):
+    def extract_movie_titles(url): 
         try:
+        #Extract movie titles from the given URL using BeautifulSoup.
             response = requests.get(url)
             soup = BeautifulSoup(response.text, 'html.parser')
             h2_tags = soup.find_all('h2')
@@ -171,6 +191,7 @@ class DBAdditions():
             print(e)
             return
 
+#Add movies to the database based on a list of titles and the release year.
     def add_movies(titles, year):
         ia = Cinemagoer()
         for title in titles:
@@ -196,7 +217,7 @@ class DBAdditions():
                     elif tid and movie.get('full-size cover url') is None:
                         new_movie = Movies(movie_id = tid, title=title, url=None, year=year)
                         db.session.add(new_movie)
-
+                    # Add genres to the movie
                     if 'genres' in movie: 
                         for genre in movie['genres']:
                             if(genre):
@@ -204,7 +225,7 @@ class DBAdditions():
                                 db.session.add(new_genre)
                     else:
                         print(title, " doesnt have genres")
-
+                    # Add languages to the movie
                     if 'languages' in movie: 
                         for language in movie['languages']:
                             if(language):
@@ -212,7 +233,7 @@ class DBAdditions():
                                 db.session.add(new_language)
                     else:
                         print(title, " doesnt have languages")
-
+                    # Add directors to the movie
                     if 'director' in movie:
                         for director in movie['director'][:2]:
                             if director:
@@ -220,7 +241,7 @@ class DBAdditions():
                                 db.session.add(new_director)  
                     else:
                         print(title, " doesn't have directors")
-
+                    # Add writers to the movie
                     if 'writer' in movie: 
                         for writer in movie['writers'][:2]:
                             if(writer):
@@ -228,7 +249,7 @@ class DBAdditions():
                                 db.session.add(new_writer)
                     else:
                         print(title, " doesnt have writers")
-
+                    # Add actors to the movie
                     if 'cast' in movie:
                         for actor in movie['cast'][:8]:
                             if actor:
@@ -240,7 +261,7 @@ class DBAdditions():
             except Exception as e:
                 db.session.rollback()
                 print(e)
-
+    #Add a movie to the user's watched list.
     def add_watched(user_id, movie_id):
         movie_exists = Movies.query.filter_by(movie_id=movie_id).first()
         watched = WatchedMovie.query.filter_by(movie_id=movie_id, user_id=user_id).first()
@@ -254,7 +275,8 @@ class DBAdditions():
             except Exception as e:
                  db.session.rollback()
                  print(e)
-
+                 
+#Add a movie to the user's not interested list.
     def add_not_interested(user_id, movie_id):
         movie_exists = Movies.query.filter_by(movie_id=movie_id).first()
         in_not_interested = WatchedMovie.query.filter_by(movie_id=movie_id, user_id=user_id).first()
@@ -267,8 +289,10 @@ class DBAdditions():
                 db.session.commit()
             except Exception as e:
                  db.session.rollback()
+  
                  print(e)
-
+                 
+#Add a list of movies to the user's recommended list.
     def add_recommended(user_id, movie_id_list):
         for movie_id in movie_id_list:
             movie_exists = Movies.query.filter_by(movie_id=movie_id).first()
@@ -284,7 +308,7 @@ class DBAdditions():
                     db.session.rollback()
                     print(e)
 
-
+#Display information for a list of movies by their IDs
 class MovieCards():
     def display_information(movie_id_list):
         returned_info = {}

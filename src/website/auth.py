@@ -1,21 +1,24 @@
+# Import necessary modules and packages
 from flask import Blueprint, render_template, request, flash, redirect, url_for
 from .models import User
 # hash a password
 from werkzeug.security import generate_password_hash, check_password_hash
 from . import db
 from flask_login import login_user, login_required, logout_user, current_user
-
+# Create a Blueprint for authentication-related routes
 auth = Blueprint('auth', __name__)
 
 @auth.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
+        # Retrieve email and password 
         email = request.form.get('email')
         password = request.form.get('password')
 
         # this is how you get or see data from the database
         user = User.query.filter_by(email=email).first()
 
+        # Check if the user exists and if the password is correct
         if user:
             if check_password_hash(user.password, password):
                 flash('Logged in successfully!', category='success')
@@ -31,7 +34,7 @@ def login():
 
 @auth.route('/logout')
 @login_required
-def logout():
+def logout(): #Log the user out and redirect them to the login page.
     logout_user()
     return redirect(url_for('auth.login'))
 
@@ -39,14 +42,17 @@ def logout():
 def sign_up():
 
     if request.method == 'POST':
+        # Retrieve the sign-up form data
         email = request.form.get('email') #
         user_name = request.form.get('username')
         password1 = request.form.get('password1')
         password2 = request.form.get('password2')
-
+        
+        # Check for existing users with the same email or username
         user_email = User.query.filter_by(email=email).first()
         user_username = User.query.filter_by(username=user_name).first()
-
+        
+        # Validate the provided data and flash appropriate error messages
         if user_email:
             flash('Email already exists.', category='error')
         if user_username:
@@ -76,6 +82,7 @@ def sign_up():
 def change_username():
     if request.method == 'POST':
         new_username = request.form.get('new_username')
+        # Check if the username already exists
         user = User.query.filter_by(username=new_username).first()
         
         if len(new_username) < 1:
@@ -83,6 +90,7 @@ def change_username():
         if user:
             flash('Username Already Exists', category='error')
         else:
+             # Update the user's username
             current_user.username = new_username
             db.session.commit()
             flash('Username updated successfully!', category='success')
@@ -92,12 +100,15 @@ def change_username():
 @auth.route("/change_email", methods=['GET', 'POST'])
 @login_required
 def change_email():
+    #Allow logged-in users to change their email
     if request.method == 'POST':
         new_email = request.form.get('new_email')
+         # Check if the email already exists
         user = User.query.filter_by(email=new_email).first()
         if user:
             flash('Email Already Exists', category='error')
         else:
+            # Update the user's email
             current_user.email = new_email
             db.session.commit()
             flash('Email updated successfully!', category='success')
@@ -107,6 +118,7 @@ def change_email():
 @auth.route("/change_password", methods=['GET', 'POST'])
 @login_required
 def change_password():
+    # Allow logged-in users to change their password
     if request.method == 'POST':
         current_password = request.form.get('current_password')
         new_password = request.form.get('new_password')
