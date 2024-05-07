@@ -26,9 +26,7 @@ def add_movies_command(url, year):
         print("finished")
 
 if __name__ == "__main__":
-<<<<<<< HEAD
     app.run(debug=True, port=5008, host="0.0.0.0")
-=======
     app.run(debug=True, port=5002)
->>>>>>> 6b72f53205d3a32c60386edd7b555d7d414be731
+
 
