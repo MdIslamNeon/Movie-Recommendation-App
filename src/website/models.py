@@ -6,32 +6,28 @@ from sqlalchemy.sql import func
     
 # EVERY TABLE NEEDS A PRIMARY KEY!!!!
 
-
 # Define the User model to represent the users of the application
 class User(db.Model, UserMixin):
     id = db.Column(db.Integer, primary_key=True, unique=True, autoincrement=True)
-    username = db.Column(db.String(25), unique=True) # Unique username
+    username = db.Column(db.String(25), unique=True)
     password = db.Column(db.String(25), nullable=False)
-    email = db.Column(db.String(25), unique=True) # Unique email address
+    email = db.Column(db.String(25), unique=True)
     watched_movies = db.relationship('WatchedMovie')
     reviews = db.relationship('Review')
     recommendations = db.relationship('Recommendation', backref='user')
     friends = db.relationship('Friend', foreign_keys='Friend.user_id_1')
 
-# Define the Movies model to represent the movies in the database
 class Movies(db.Model):
     movie_id = db.Column(db.Integer, primary_key=True)
-    title = db.Column(db.String(50)) # Title of the movie
-    url = db.Column(db.String(100), nullable=True) # URL for movie information
-    year = db.Column(db.Integer)  # Year the movie was released
-    genres = db.relationship('Genre') # Relationship to Genre table
-    languages = db.relationship('Language') # Relationship to Language table
-    directors = db.relationship('Director') # Relationship to Director table
-    writers = db.relationship('Writer') # Relationship to Writer table
-    actors = db.relationship('Actor') # Relationship to Actor table
+    title = db.Column(db.String(50))
+    url = db.Column(db.String(100), nullable=True)
+    year = db.Column(db.Integer)
+    genres = db.relationship('Genre')
+    languages = db.relationship('Language')
+    directors = db.relationship('Director')
+    writers = db.relationship('Writer')
+    actors = db.relationship('Actor')
 
-
-# Initialize the movie instance with basic attributes
     def __init__(self, movie_id, title, url, year):
         self.movie_id = movie_id
         self.title = title
@@ -41,25 +37,20 @@ class Movies(db.Model):
 
 # a movie_id will have multiple relationships and one of them is a relationship with a table names genre
 # which will have multiple genres.
-
-# Define the Genre model to represent the genres of movies
 class Genre(db.Model):
     movie_id = db.Column(db.Integer, db.ForeignKey('movies.movie_id'))
     genre = db.Column(db.String(25))
     id = db.Column(db.Integer, primary_key=True)
 
-# Initialize the genre instance with movie ID and genre name
     def __init__(self, movie_id, genre):
         self.movie_id = movie_id
         self.genre = genre
 
-# Define the Language model to represent the languages of movies
 class Language(db.Model):
     movie_id = db.Column(db.Integer, db.ForeignKey('movies.movie_id'))
-    language = db.Column(db.String(25))# Language name
+    language = db.Column(db.String(25))
     id = db.Column(db.Integer, primary_key=True)
 
-# Initialize the language instance with movie ID and language name
     def __init__(self, movie_id, language):
         self.movie_id = movie_id
         self.language = language
@@ -82,7 +73,6 @@ class Writer(db.Model):
         self.movie_id = movie_id
         self.writer = writer
 
-# Define the Actor model to represent the actors of movies
 class Actor(db.Model):
     movie_id = db.Column(db.Integer, db.ForeignKey('movies.movie_id'))
     actor = db.Column(db.String(25))
@@ -92,7 +82,6 @@ class Actor(db.Model):
         self.movie_id = movie_id
         self.actor = actor
 
-# Define the WatchedMovie model to track movies watched by users
 class WatchedMovie(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
@@ -102,8 +91,7 @@ class WatchedMovie(db.Model):
     def __init__(self, user_id, movie_id):
         self.user_id = user_id
         self.movie_id = movie_id
-        
-# Define the Review model to store user reviews of movies
+
 class Review(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
@@ -111,33 +99,35 @@ class Review(db.Model):
     timestamp = db.Column(db.DateTime(timezone=True), default =func.now())
     review_text = db.Column(db.Text)
 
-    def __init__(self, user_id, movie_id, text):
+    def __init__(self, user_id, movie_id, review_text):
         self.user_id = user_id
         self.movie_id = movie_id
-        self.review_text = text
+        self.review_text = review_text
 
-# Define the Recommendation model to store recommended movies for users
 class Recommendation(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     movie_id = db.Column(db.Integer, db.ForeignKey('movies.movie_id'))
+
+    def __init__(self, user_id, movie_id):
+        self.user_id = user_id
+        self.movie_id = movie_id
 
 class Friend(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id_1 = db.Column(db.Integer, db.ForeignKey('user.id'))
     user_id_2 = db.Column(db.Integer)
 
-# Initialize the friend instance with two user IDs representing a friendship
-    def __init__(self, user_id, f_id):
-        self.user_id1 = user_id
-        self.user_id2 = f_id
+    def __init__(self, user_id_1, user_id_2):
+        self.user_id_1 = user_id_1
+        self.user_id_2 = user_id_2
 
 class NotInterested(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'))
     movie_id = db.Column(db.Integer, db.ForeignKey('movies.movie_id'))
 
-# Initialize the not interested instance with user ID and movie ID
     def __init__(self, user_id, movie_id):
         self.user_id = user_id
         self.movie_id = movie_id
+
