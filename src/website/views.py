@@ -61,17 +61,17 @@ def home():
 @login_required	
 def profile():
     user_id = current_user.id
-    recommended_ids = [recommended.movie_id for recommended in Recommendation.query.filter_by(user_id=user_id).all()]
-    watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
     if request.method == 'POST':
         watched_items = [int(request.form[key]) for key in request.form if key.startswith('w')]
-        """for recommendation_id in selected_recommendations:
-            recommendation = Recommendation.query.get(recommendation_id)
-            if recommendation:
-                watched_movie = WatchedMovie(user_id=user_id, movie_id=recommendation.movie_id)
+        if watched_items:
+            for watched in watched_items:
+                watched_movie = WatchedMovie(user_id=user_id, movie_id=watched)
+                Recommendation.query.filter_by(user_id=current_user.id, movie_id=watched).delete()
                 db.session.add(watched_movie)
 
-        db.session.commit()"""
+        db.session.commit()
+    recommended_ids = [recommended.movie_id for recommended in Recommendation.query.filter_by(user_id=user_id).all()]
+    watched_ids = [watched.movie_id for watched in WatchedMovie.query.filter_by(user_id=user_id).all()]
     displayed_recommendations = MovieCards.display_information(recommended_ids)
     displayed_watched = MovieCards.display_information(watched_ids)
     return render_template('profile.html', user = current_user, displayed_recommendations=displayed_recommendations, displayed_watched=displayed_watched )
