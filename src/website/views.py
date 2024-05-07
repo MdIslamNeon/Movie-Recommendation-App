@@ -54,7 +54,7 @@ def home():
         
     sorted_movies_details = dict(sorted(movies_details.items(), key=lambda item: item[1]['timestamp'], reverse=True))
 
-    return render_template("home.html", user=user_id, movies_details=sorted_movies_details)
+    return render_template("home.html", user=current_user, movies_details=sorted_movies_details)
 
 
 @views.route('/profile', methods=['GET', 'POST'])
