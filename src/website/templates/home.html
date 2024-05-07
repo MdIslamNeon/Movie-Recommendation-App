@@ -1,18 +1,36 @@
 {% extends "base.html" %}
 
+{% block title %} New Quiz {% endblock %}
+
 {% block content %}
-<div class="container mt-5">
-    <!-- Catch Phrase and Brief guide to site / just an idea-->
-    <!-- below we can generate feed -->
-    <div class="row align-items-center">
-        <div class="col-md-6">
-            <h1 class="catch-phrase">Uncover Your Next Favorite — Scene by Scene!</h1>
+
+<body>
+    <h1>Welcome, {{ current_user.username }}</h1>
+    <div>
+        <h2>Your Feed</h2>
+        {% for title, details in movies_details.items() %}
+        <div>
+            <h3>{{ title }} ({{ details.year }})</h3>
+            <img src="{{ details.url }}" alt="Movie Poster" width="100">
+            <h4>Reviews</h4>
+            {% for review in details.reviews %}
+            <p>
+                {{ review.text }} (by {{ review.author }})
+                {% if not review.is_friend and review.author_id != current_user.id %}
+                <form action="" method="POST">
+                    <button type="submit" name="add_friend" value="{{ review.author_id }}">Add Friend</button>
+                </form>
+                {% endif %}
+            </p>
+            {% endfor %}
+            <form action="" method="POST">
+                <input type="hidden" name="movie_id" value="{{ details.id }}">
+                <textarea name="review" placeholder="Leave a review..." required></textarea>
+                <button type="submit">Submit Review</button>
+            </form>
         </div>
-        <div class="col-md-6">
-            <p class="lead description">Discover the world of movies tailored just for you with Scene Seeker! 
-                Dive into our personalized quizzes to find recommendations that match your taste, explore curated 
-                lists from classics to trending hits, and track your favorite actors and genres. Whether you're a film 
-                buff or a casual viewer, Scene Seeker is your gateway to an endless cinema adventure.</p>
-        </div>
+        {% endfor %}
     </div>
+</body>
+
 {% endblock %}
