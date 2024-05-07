@@ -587,12 +587,13 @@ header {
 
 /*quiz "Welcome to the Quiz !*/
 
+/* Quiz "Welcome to the Quiz!" */
 h1 {
     font-family: 'Fantasy', 'Copperplate', sans-serif; /* Font family */
     text-align: center; /* Horizontal center */
-    margin-top: 20px; /* Adjust margin for vertical position */
+    margin-top: 30px; /* Adjust this value to move the text up or down */
+    font-size: 3em; /* Increase the size of the text (adjust as needed) */
 }
-
 
 /* Style for hs "select generes" */
 h2 {
