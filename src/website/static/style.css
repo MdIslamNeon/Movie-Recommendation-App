@@ -736,3 +736,81 @@ h2 {
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #e50914; /* White border followed by a red border */
 }
 
+
+
+/* FEED */
+body {
+    background-color: #330000; /* Dark red for the page background */
+    color: #ffffff; /* White text */
+    font-family: Georgia, 'Fantasy', 'Copperplate', sans-serif; /* Themed fonts */
+}
+
+/* Style for the main feed container */
+div > h2 {
+    background-color: rgba(102, 0, 0, 0.8); /* Transparent dark red */
+    padding: 10px;
+    border-radius: 5px;
+    font-family: 'Fantasy', 'Copperplate', sans-serif; /* Specific fonts for section titles */
+}
+
+/* Individual movie container */
+div > div {
+    background-color: rgba(85, 0, 0, 0.7); /* Slightly lighter, transparent dark red */
+    margin: 20px 0;
+    padding: 20px;
+    border-radius: 10px;
+    font-family: Georgia, 'Fantasy', 'Copperplate', sans-serif; /* Consistent themed fonts */
+}
+
+/* Movie titles and poster images */
+h3 {
+    color: #ffffff; /* White color for movie titles */
+    font-family: "Gill Sans", sans-serif; /* Gill Sans font */
+    font-weight: bold; /* Bold text */
+}
+
+img {
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* Reviews section */
+h4 {
+    margin-top: 20px;
+    font-family: 'Fantasy', 'Copperplate', sans-serif; /* Fonts for review section title */
+}
+
+p {
+    background-color: rgba(255, 255, 255, 0.8); /* White with transparency for reviews */
+    color: #000000; /* Black text for contrast */
+    padding: 10px;
+    border-radius: 5px;
+    border: 1px solid #660000; /* Darker red border */
+    font-family: Georgia, 'Fantasy', 'Copperplate', sans-serif; /* Themed fonts */
+}
+
+/* Style for add friend and submit buttons */
+button {
+    background-color: #cc0000; /* Bright red for buttons */
+    color: #ffffff; /* White text */
+    padding: 5px 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-family: Georgia, 'Fantasy', 'Copperplate', sans-serif; /* Themed fonts */
+}
+
+button:hover {
+    background-color: #990000; /* Darker red on hover */
+}
+
+/* Style for form inputs */
+textarea {
+    width: 100%;
+    padding: 10px;
+    background-color: rgba(255, 255, 255, 0.9); /* Transparent white background */
+    color: #000000; /* Black text */
+    border: 1px solid #660000; /* Darker red border */
+    border-radius: 5px;
+    font-family: Georgia, 'Fantasy', 'Copperplate', sans-serif; /* Themed fonts */
+}
