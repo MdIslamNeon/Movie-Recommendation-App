@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+<!-- Extends the base HTML layout defined in 'base.html' -->
+{% block title %} Change Email {% endblock %}
+
+{% block content %}
+
+<body>
+    <div class="container mt-5">
+        <h2>Change Email</h2>
+        <form method="POST">
+            <div class = "changeUser">
+                <h2>{{user.username}}</h2>
+            </div>
+            <div class="mb-3">
+                <label for="new_email" class="form-label">Change Email:</label>
+                <input type="text" class="form-control" id="new_email" name="new_email" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Submit</button>
+        </form>
+    </div>
+
+    <!--Bootstrap JS-->
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
+</body>
+
+{% endblock %}
+
+

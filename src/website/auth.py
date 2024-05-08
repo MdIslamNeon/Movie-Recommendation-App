@@ -113,7 +113,7 @@ def change_email():
             db.session.commit()
             flash('Email updated successfully!', category='success')
             return redirect(url_for('views.profile'))
-    return render_template("change_email.html")
+    return render_template("change_email.html",user=current_user)
 
 @auth.route("/change_password", methods=['GET', 'POST'])
 @login_required
@@ -135,6 +135,6 @@ def change_password():
             current_user.password = hashed_password
             db.session.commit()
             flash('Password changed successfully!', category='success')
-            return redirect(url_for('views.quiz'))  # Changed here
+            return redirect(url_for('views.profile'))  # Changed here
             
-    return render_template("change_password.html")
+    return render_template("change_password.html",user=current_user)
