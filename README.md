@@ -8,30 +8,31 @@ Features: (Not Implemented)
   - User login section  - home page (quiz is part of signup)
   - Quizzes
   - Seasonal quiz suggestions
-  - Regular tv show/ movie quiz
+  - movie quiz
   - Profile 
   - Your watchlist/wishlist
   - Feed 
   - Other people's stuff
-  - Animation panel for trending/hot movies
-
+ 
 Menu top bar (on every page) 
 
-TO-DO:
+Things Done:
 
-  - SQLite -> (Michael & Shambhavi)
+  - SQLite -
   - Store:
     - Private:  username, email password, security questions
     - Public: watchlist, wishlist, preferred genre + actors/actress, Reviews from users
 
-  - IMDb API (API that calls to a database) -> (Md & Alec)
+  - IMDb API (API that calls to a database) 
   - Intermediate script (Python)
     - Calls IMDb API for all movie-related information
     - Flask
    
-  - Quizzes -> (Llorenzo & Kevin & ~Shambhavi~)
+  - Quizzes -
+
+  - User Profile- Change email, change password, change username 
     
-  - Front-end -> (Arman & Ismael)
-    - HTML, CSS, JavaScript?
+  - Front-end ->
+    - HTML, CSS, and desgining the websiting 
     - Bootstrap (Extension of CSS)
 
