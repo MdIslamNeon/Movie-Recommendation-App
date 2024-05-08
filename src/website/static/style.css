@@ -601,7 +601,6 @@ h2 {
 }
 
 
-
 /* question 1: quiz container*/
 
 /* Container styles */
@@ -652,6 +651,7 @@ h2 {
 
 
 /*Change username*/
+
 /* Update container style if needed */
 .change-username-container {
     background-color: #1f1f1f; /* Dark gray background */
@@ -696,3 +696,43 @@ h2 {
 .change-username-submit:hover {
     background-color: #b20710; /* Darker red on hover */
 }
+
+/* Change Username heading */
+.container h2 {
+    font-family: 'Fantasy', 'Copperplate', sans-serif; /* Specific font family */
+    color: #ffffff; /* White text */
+    font-size: 50px; /* Adjust heading size if needed */
+    margin-bottom: 10px; /* Reduced spacing under heading */
+    margin-top: 10px; /* Adds space above the heading */
+    text-align: center; /* Centers the heading horizontally */
+}
+
+/* New Username label */
+.form-label {
+    font-family: 'Fantasy', 'Copperplate', sans-serif;
+    color: #ffffff; /* White text */
+    font-size: 20px; /* Adjust font size if needed */
+}
+
+
+/* Change the submit button to red with white text */
+.btn-primary {
+    background-color: #800f1e; /* Bright red background */
+    color: #ffffff; /* White text */
+    border: none; /* Remove the default border */
+    border-radius: 4px; /* Rounded corners */
+    padding: 10px 15px; /* Padding inside the button */
+    cursor: pointer; /* Pointer cursor on hover */
+    transition: background-color 0.2s; /* Smooth hover effect */
+}
+
+.btn-primary:hover {
+    background-color: #b20710; /* Darker red on hover */
+}
+
+/* Optional: Adjust border and shadow styles for added flair */
+.btn-primary:focus {
+    outline: none; /* Remove default outline on focus */
+    box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px #e50914; /* White border followed by a red border */
+}
+
