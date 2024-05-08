@@ -95,7 +95,7 @@ def change_username():
             db.session.commit()
             flash('Username updated successfully!', category='success')
             return redirect(url_for('views.profile'))
-    return render_template("change_username.html")
+    return render_template("change_username.html",user=current_user)
 
 @auth.route("/change_email", methods=['GET', 'POST'])
 @login_required

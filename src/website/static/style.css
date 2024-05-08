@@ -649,3 +649,50 @@ h2 {
     background-color: #e01e37; /* Brighter red */
     color: white; /* White text on hover */
 }
+
+
+/*Change username*/
+/* Update container style if needed */
+.change-username-container {
+    background-color: #1f1f1f; /* Dark gray background */
+    border-radius: 8px; /* Rounded corners */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+    padding: 30px; /* Internal padding */
+    color: #ffffff; /* White text */
+}
+
+/* Form specific styles */
+.change-username-form {
+    display: flex; 
+    flex-direction: column;
+    gap: 15px; /* Spacing */
+}
+
+/* Label styles */
+.form-label {
+    color: #ffffff; /* White text for labels */
+}
+
+/* New username input field styles */
+#new_username {
+    background-color: #2a2a2a; /* Slightly lighter gray */
+    color: #ffffff; /* White text */
+    border: 1px solid #e50914; /* Red border */
+    border-radius: 4px; /* Rounded corners */
+    padding: 8px; /* Padding inside input */
+}
+
+/* Button styles */
+.change-username-submit {
+    background-color: #e50914; /* Bright red background */
+    color: #ffffff; /* White text */
+    border: none; 
+    border-radius: 4px; /* Rounded corners */
+    padding: 10px 15px; /* Padding inside button */
+    cursor: pointer; /* Pointer cursor */
+    transition: background-color 0.2s; /* Smooth hover effect */
+}
+
+.change-username-submit:hover {
+    background-color: #b20710; /* Darker red on hover */
+}
