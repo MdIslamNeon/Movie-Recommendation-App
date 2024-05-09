@@ -814,3 +814,9 @@ textarea {
     border-radius: 5px;
     font-family: Georgia, 'Fantasy', 'Copperplate', sans-serif; /* Themed fonts */
 }
+
+.logo:hover {
+    background-color: none;
+    text-decoration: none;
+    color: white;
+}
