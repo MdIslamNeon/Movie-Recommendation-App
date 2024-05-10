@@ -11,7 +11,7 @@
         {% for title, details in movies_details.items() %}
         <div>
             <h3>{{ title }} ({{ details.year }})</h3>
-            <img src="{{ details.url }}" alt="Movie Poster" width="100">
+            <img src="{{ details.url }}" alt="Movie Poster" width="250">
             <h4>Reviews</h4>
             {% for review in details.reviews %}
             <p>

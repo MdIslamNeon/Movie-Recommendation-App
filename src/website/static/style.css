@@ -31,7 +31,7 @@ header {
 /* Logo styling */
 .logo {
     font-size: 2em; /* Font size for the logo */
-    color: #fff;
+    color: #ff0000;
     user-select: none;
 }
 
@@ -44,6 +44,7 @@ header {
     text-decoration: none;
     font-weight: 500;
     margin-left: 40px;
+    font-family: Luminari, fantasy;
 }
 
 /* Add an underline effect on hover */
@@ -54,7 +55,7 @@ header {
     bottom: -6px;
     width: 100%;
     height: 3px;
-    background: #fff;
+    background: #ff0000;
     border-radius: 5px;
     transform-origin: right;
     transform: scaleX(0);
@@ -365,7 +366,13 @@ header {
 }
 
 .checkboxes {
+    display: block;  /* Ensures the container does not alter the default flow */
     margin-top: 10px;
+}
+
+.checkboxes label {
+    display: inline;  /* Ensures labels are in line with checkboxes */
+    margin-right: 5px;  /* Adds space after the label before the next checkbox */
 }
 
 .quiz-container {
